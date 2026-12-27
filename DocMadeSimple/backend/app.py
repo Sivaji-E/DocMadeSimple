@@ -9,7 +9,7 @@ Provides:
 Quick Start (using the existing virtual environment):
   export OCR_API_KEY="your_api_key_here"
   ./venv/bin/python app.py
-  # Server runs on http://127.0.0.1:5000
+  # Server runs on [https://docmadesimple.onrender.com](https://docmadesimple.onrender.com)
 """
 
 from __future__ import annotations
