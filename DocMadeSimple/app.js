@@ -21,7 +21,7 @@
    1. Config & App State
    -------------------------------------------------------------------------- */
 const CONFIG = {
-  OCR_API_URL: 'https://docmadesimple.onrender.com/ocr',
+  OCR_API_URL: 'https://docmadesimple-api.onrender.com/ocr',
   ACCEPTED_TYPES: ['image/jpeg', 'image/png', 'image/webp'],
   MAX_IMAGE_EDGE: 1600,
   THEME_KEY: 'docmadesimple-theme',
