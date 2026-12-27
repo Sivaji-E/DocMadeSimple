@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="DocMadeSimple — Convert handwritten note photos into clean, editable text and export to PDF or JPG.">
+  <meta name="theme-color" content="#eef2f6" id="meta-theme-color">
+  <title>DocMadeSimple — Handwritten Notes to Text</title>
+
+  <!-- Inline SVG favicon so no extra image file is needed -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%230f766e'/%3E%3Cpath d='M10 8h8l5 5v11a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2z' stroke='%23ffffff' stroke-width='2' fill='none' stroke-linejoin='round'/%3E%3Cline x1='11' y1='17' x2='21' y2='17' stroke='%23ffffff' stroke-width='2' stroke-linecap='round'/%3E%3Cline x1='11' y1='21' x2='17' y2='21' stroke='%23ffffff' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
+
+  <!-- Apply saved light/dark theme early to avoid a flash on load -->
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('docmadesimple-theme');
+        var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        var theme = saved || (prefersDark ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-theme', theme);
+        var meta = document.getElementById('meta-theme-color');
+        if (meta) meta.setAttribute('content', theme === 'dark' ? '#0d1016' : '#eef2f6');
+      } catch (e) {
+        // Ignore storage errors in private/restricted browsers
+      }
+    })();
+  </script>
+
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Subtle ambient gradient orbs behind the liquid glass surfaces -->
+  <div class="glass-bg" aria-hidden="true">
+    <span class="orb orb-1"></span>
+    <span class="orb orb-2"></span>
+    <span class="orb orb-3"></span>
+  </div>
+
+  <!-- =====================================================================
+       TOP NAVIGATION BAR
+       ===================================================================== -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="header-left">
+        <button type="button" id="brand-home-btn" class="brand-btn" aria-label="Go to DocMadeSimple Home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+              <polyline points="14 2 14 8 20 8"/>
+              <line x1="8" y1="13" x2="16" y2="13"/>
+              <line x1="8" y1="17" x2="13" y2="17"/>
+            </svg>
+          </span>
+          <span class="brand-title">DocMadeSimple</span>
+        </button>
+      </div>
+
+      <div class="header-right">
+        <button type="button" id="header-home-btn" class="btn btn-glass btn-sm" hidden>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="19" y1="12" x2="5" y2="12"/>
+            <polyline points="12 19 5 12 12 5"/>
+          </svg>
+          <span>Home</span>
+        </button>
+
+        <button
+          type="button"
+          id="theme-toggle"
+          class="btn btn-glass icon-btn"
+          aria-label="Toggle light or dark mode"
+          title="Toggle light / dark mode"
+        >
+          <svg class="icon-sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+          </svg>
+          <svg class="icon-moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- =====================================================================
+       HOME SCREEN
+       ===================================================================== -->
+  <main id="view-home" class="screen home-screen">
+    <section class="hero glass-card">
+      <span class="pill pill-accent">Handwritten Notes to Text</span>
+      <h1 class="hero-title">DocMadeSimple</h1>
+      <p class="hero-subtitle">
+        Turn photos of handwritten notes into clean, editable text — ready to copy or export as PDF and JPG in seconds.
+      </p>
+
+      <div class="hero-actions">
+        <button type="button" id="start-ocr-btn" class="btn btn-primary btn-lg">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/>
+            <line x1="8" y1="13" x2="16" y2="13"/>
+            <line x1="8" y1="17" x2="13" y2="17"/>
+          </svg>
+          <span>Convert Written Notes</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="5" y1="12" x2="19" y2="12"/>
+            <polyline points="12 5 19 12 12 19"/>
+          </svg>
+        </button>
+      </div>
+
+      <ul class="feature-row" aria-label="Key features">
+        <li class="feature-chip">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="20 6 9 17 4 12"/>
+          </svg>
+          <span>Single or multi-page notes</span>
+        </li>
+        <li class="feature-chip">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="20 6 9 17 4 12"/>
+          </svg>
+          <span>Side-by-side edit &amp; review</span>
+        </li>
+        <li class="feature-chip">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="20 6 9 17 4 12"/>
+          </svg>
+          <span>Export as PDF or JPG</span>
+        </li>
+      </ul>
+    </section>
+  </main>
+
+  <!-- =====================================================================
+       WRITTEN TO TEXT — 4-Step Wizard
+       Only one step panel is visible at a time.
+       ===================================================================== -->
+  <main id="view-ocr" class="screen flow-screen" hidden>
+    <!-- Step Indicator -->
+    <nav class="stepper glass-pill" aria-label="Conversion progress">
+      <div class="step-item is-active" data-ocr-indicator="1">
+        <span class="step-num">1</span>
+        <span class="step-label">Add Photo</span>
+      </div>
+      <span class="step-line" aria-hidden="true"></span>
+      <div class="step-item" data-ocr-indicator="2">
+        <span class="step-num">2</span>
+        <span class="step-label">Convert</span>
+      </div>
+      <span class="step-line" aria-hidden="true"></span>
+      <div class="step-item" data-ocr-indicator="3">
+        <span class="step-num">3</span>
+        <span class="step-label">Review &amp; Edit</span>
+      </div>
+      <span class="step-line" aria-hidden="true"></span>
+      <div class="step-item" data-ocr-indicator="4">
+        <span class="step-num">4</span>
+        <span class="step-label">Export</span>
+      </div>
+    </nav>
+
+    <!-- STEP 1: Add Photo -->
+    <section id="ocr-step-1" class="step-panel glass-card">
+      <div class="step-header">
+        <h2 class="step-title">Add your note photo</h2>
+        <p class="step-desc">Upload one or more clear photos (JPG, PNG, or WebP) or take a photo with your camera.</p>
+      </div>
+
+      <input type="file" id="ocr-file-input" accept="image/jpeg,image/png,image/webp" multiple hidden>
+
+      <div id="ocr-drop-zone" class="drop-zone" role="button" tabindex="0" aria-label="Drop images here or click to upload">
+        <div class="drop-icon" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="17 8 12 3 7 8"/>
+            <line x1="12" y1="3" x2="12" y2="15"/>
+          </svg>
+        </div>
+        <p class="drop-title">Drag &amp; drop note photo(s) here</p>
+        <p class="drop-hint">JPG, PNG, or WebP &mdash; up to 16 MB per photo</p>
+        <div class="btn-row">
+          <button type="button" id="ocr-upload-btn" class="btn btn-glass">Upload Image</button>
+          <button type="button" id="ocr-camera-btn" class="btn btn-glass">Take Photo</button>
+        </div>
+      </div>
+
+      <!-- Thumbnail list of added photos -->
+      <div id="ocr-thumb-list" class="thumb-grid" hidden aria-label="Selected note photos"></div>
+
+      <!-- Error notice shown if OCR request fails -->
+      <p id="ocr-error-banner" class="error-banner" role="alert" hidden></p>
+
+      <div id="ocr-step1-footer" class="step-footer" hidden>
+        <button type="button" id="ocr-convert-btn" class="btn btn-primary btn-lg btn-block">
+          Convert to Text
+        </button>
+      </div>
+    </section>
+
+    <!-- STEP 2: Converting (Processing) -->
+    <section id="ocr-step-2" class="step-panel glass-card center-panel" hidden>
+      <div class="loader-ring" aria-hidden="true"></div>
+      <h2 class="step-title">Converting your notes&hellip;</h2>
+      <p class="step-desc" id="ocr-loading-msg">Reading handwriting from your image(s). This only takes a moment.</p>
+    </section>
+
+    <!-- STEP 3: Review & Edit -->
+    <section id="ocr-step-3" class="step-panel glass-card" hidden>
+      <div class="step-header">
+        <h2 class="step-title">Review &amp; edit text</h2>
+        <p class="step-desc">Compare with your original photo and polish any words before exporting.</p>
+      </div>
+
+      <div class="review-layout">
+        <!-- Small thumbnail reference of original photo(s) -->
+        <aside class="review-ref">
+          <div class="review-ref-frame">
+            <img id="ocr-ref-img" alt="Original handwritten note reference">
+          </div>
+          <div id="ocr-ref-thumbs" class="ref-thumb-row" hidden aria-label="Switch note page"></div>
+        </aside>
+
+        <!-- Spacious editable textarea -->
+        <div class="review-editor">
+          <textarea
+            id="ocr-textarea"
+            class="text-editor"
+            placeholder="Extracted text will appear here..."
+            spellcheck="true"
+            aria-label="Extracted note text"
+          ></textarea>
+          <div class="editor-meta">
+            <span id="ocr-word-count">0 words &middot; 0 characters</span>
+            <span id="ocr-page-label" class="pill">Page 1</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="step-footer spread">
+        <button type="button" id="ocr-back-to-1" class="btn btn-glass">Back</button>
+        <div class="btn-row">
+          <button type="button" id="ocr-copy-btn" class="btn btn-glass">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+            </svg>
+            <span id="ocr-copy-label">Copy Text</span>
+          </button>
+          <button type="button" id="ocr-to-export-btn" class="btn btn-primary">
+            Continue to Export
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 4: Export -->
+    <section id="ocr-step-4" class="step-panel glass-card" hidden>
+      <div class="step-header">
+        <h2 class="step-title">Your text is ready</h2>
+        <p class="step-desc">Preview your final text and download it as a printable PDF or JPG image.</p>
+      </div>
+
+      <!-- Page layout toggle (shown only when 2+ photos are added) -->
+      <div id="ocr-layout-bar" class="export-layout-bar glass-subcard" hidden>
+        <div class="export-layout-text">
+          <span class="export-layout-label">Page layout</span>
+          <small id="ocr-layout-hint">Each photo starts on a new page.</small>
+        </div>
+        <div class="segmented-control" role="group" aria-label="Export page layout">
+          <button type="button" class="seg-btn is-active" data-layout="separate">Separate pages</button>
+          <button type="button" class="seg-btn" data-layout="combine">Combine pages</button>
+        </div>
+      </div>
+
+      <div class="export-preview-box">
+        <pre id="ocr-export-preview" class="export-text-preview"></pre>
+      </div>
+
+      <div class="export-options">
+        <button type="button" id="ocr-export-pdf-btn" class="export-option glass-subcard">
+          <span class="export-icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+              <polyline points="14 2 14 8 20 8"/>
+              <line x1="8" y1="13" x2="16" y2="13"/>
+              <line x1="8" y1="17" x2="12" y2="17"/>
+            </svg>
+          </span>
+          <span class="export-text">
+            <strong>Export as PDF</strong>
+            <small>Multi-page print-ready layout</small>
+          </span>
+        </button>
+
+        <button type="button" id="ocr-export-jpg-btn" class="export-option glass-subcard">
+          <span class="export-icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="18" height="18" rx="2"/>
+              <circle cx="8.5" cy="8.5" r="1.5"/>
+              <polyline points="21 15 16 10 5 21"/>
+            </svg>
+          </span>
+          <span class="export-text">
+            <strong>Export as JPG</strong>
+            <small>Clean A4-style image download</small>
+          </span>
+        </button>
+      </div>
+
+      <div class="step-footer spread">
+        <button type="button" id="ocr-back-to-3" class="btn btn-glass">Back to Edit</button>
+        <button type="button" id="ocr-start-over-btn" class="btn btn-primary">Start Over</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Subtle Footer -->
+  <footer class="app-footer">
+    <span>DocMadeSimple &middot; Handwritten Notes to Text</span>
+  </footer>
+
+  <!-- Hidden print area populated right before window.print() -->
+  <div id="print-root" class="print-only" aria-hidden="true"></div>
+
+  <!-- Camera Capture Modal -->
+  <div id="camera-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="camera-modal-title" hidden>
+    <div class="modal-card glass-card">
+      <div class="modal-header">
+        <h3 id="camera-modal-title" class="modal-title">Take Photo</h3>
+        <button type="button" id="camera-close-btn" class="btn btn-ghost icon-btn" aria-label="Close camera">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="camera-viewport">
+        <video id="camera-video" autoplay playsinline muted></video>
+        <div id="camera-fallback" class="camera-fallback" hidden>
+          <p class="camera-fallback-title">Camera unavailable</p>
+          <p id="camera-fallback-msg" class="camera-fallback-msg">
+            No camera was detected or permission was denied. Please upload an image instead.
+          </p>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" id="camera-cancel-btn" class="btn btn-glass">Cancel</button>
+        <button type="button" id="capture-btn" class="btn btn-primary" disabled>Capture Photo</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Short feedback toast -->
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+# DocMadeSimple — Backend Python Dependencies
+# Install inside a virtual environment:
+#   python3 -m venv venv
+#   source venv/bin/activate      # On Windows: venv\Scripts\activate
+#   pip install -r requirements.txt
+
+Flask>=3.0.0
+flask-cors>=4.0.0
+Pillow>=10.0.0
