@@ -15,21 +15,13 @@ def extract_text(image_bytes: bytes, line_mode: str = "reflow") -> str:
         f"{model}:generateContent?key={api_key}"
     )
 
-    if line_mode == "preserve":
-        prompt_text = (
-            "You are transcribing a photo of handwritten or printed Java/program code from a lab record. "
-            "Output ONLY the code inside a single ```text code fence. "
-            "Put every statement, '{', '}', ';', 'case ...:', and 'break;' on its own line with 2-space indentation "
-            "matching the braces. Do not write two statements on the same line."
-        )
-    else:
-        prompt_text = (
-            "Transcribe all handwritten and printed text visible in this image. "
-            "Do NOT preserve the physical line breaks from the photo inside paragraphs—"
-            "reflow each paragraph into a single continuous line so it fills the full page width. "
-            "Only start a new line for headings, bullet/numbered list items, or new paragraphs "
-            "(separated by a blank line). Output only the transcribed text with no extra commentary."
-        )
+    prompt_text = (
+        "Transcribe all handwritten and printed text visible in this image. "
+        "Do NOT preserve the physical line breaks from the photo inside paragraphs—"
+        "reflow each paragraph into a single continuous line so it fills the full page width. "
+        "Only start a new line for headings, bullet/numbered list items, or new paragraphs "
+        "(separated by a blank line). Output only the transcribed text with no extra commentary."
+    )
 
     payload = {
         "contents": [
@@ -70,6 +62,5 @@ def extract_text(image_bytes: bytes, line_mode: str = "reflow") -> str:
 
     parts = candidates[0].get("content", {}).get("parts") or []
     extracted = "\n".join(part.get("text", "") for part in parts if part.get("text")).strip()
-    if line_mode != "preserve":
-        extracted = reflow_paragraphs(extracted)
+    extracted = reflow_paragraphs(extracted)
     return extracted or "[No readable text detected in this image.]"
