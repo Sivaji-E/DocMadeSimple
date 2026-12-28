@@ -19,8 +19,8 @@ const EXPORT_FONT_SIZES = {
 };
 
 const state = {
-  view: 'home',         // 'home' | 'ocr' | 'about'
-  ocrStep: 1,           // 1..4
+  view: 'home',           // 'home' | 'ocr' | 'about' | 'done'
+  ocrStep: 1,             // 1..4
   ocrRunId: 0,
   isConverting: false,
   cameraStream: null,
@@ -30,8 +30,7 @@ const state = {
   ocrPages: [],
   ocrActiveIndex: 0,
   combinePages: false,
-  lineMode: 'reflow',       // 'reflow' | 'preserve'
-  exportFontSize: 'default' // 'default' | 'medium' | 'large'
+  exportFontSize: 'default', // 'default' | 'medium' | 'large'
 };
 
 const el = {
@@ -50,6 +49,7 @@ const el = {
   viewHome: document.getElementById('view-home'),
   viewOcr: document.getElementById('view-ocr'),
   viewAbout: document.getElementById('view-about'),
+  viewDone: document.getElementById('view-done'),
 
   ocrIndicators: document.querySelectorAll('[data-ocr-indicator]'),
   ocrStep1: document.getElementById('ocr-step-1'),
@@ -61,8 +61,6 @@ const el = {
   ocrDropZone: document.getElementById('ocr-drop-zone'),
   ocrUploadBtn: document.getElementById('ocr-upload-btn'),
   ocrCameraBtn: document.getElementById('ocr-camera-btn'),
-  ocrLineModeBtns: document.querySelectorAll('[data-line-mode]'),
-  ocrLineModeHint: document.getElementById('ocr-line-mode-hint'),
   ocrReorderHint: document.getElementById('ocr-reorder-hint'),
   ocrThumbList: document.getElementById('ocr-thumb-list'),
   ocrErrorBanner: document.getElementById('ocr-error-banner'),
@@ -91,6 +89,10 @@ const el = {
   ocrExportJpgBtn: document.getElementById('ocr-export-jpg-btn'),
   ocrBackTo3: document.getElementById('ocr-back-to-3'),
   ocrStartOverBtn: document.getElementById('ocr-start-over-btn'),
+  ocrFinishBtn: document.getElementById('ocr-finish-btn'),
+
+  doneHomeBtn: document.getElementById('done-home-btn'),
+  doneAgainBtn: document.getElementById('done-again-btn'),
 
   previewModal: document.getElementById('image-preview-modal'),
   previewTitle: document.getElementById('image-preview-title'),
@@ -125,13 +127,14 @@ function showView(viewName) {
   el.viewHome.hidden = viewName !== 'home';
   el.viewOcr.hidden = viewName !== 'ocr';
   el.viewAbout.hidden = viewName !== 'about';
+  if (el.viewDone) el.viewDone.hidden = viewName !== 'done';
 
-  if (viewName === 'home' || viewName === 'about') {
-    state.ocrRunId++;
-    state.isConverting = false;
-  } else {
+  if (viewName === 'ocr') {
     goToStep(1);
     renderThumbnails();
+  } else {
+    state.ocrRunId++;
+    state.isConverting = false;
   }
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
@@ -178,17 +181,6 @@ function applyAccent(accent) {
     btn.classList.toggle('is-active', btn.dataset.accentBtn === valid);
   });
   try { localStorage.setItem(CONFIG.ACCENT_KEY, valid); } catch (err) {}
-}
-
-function setLineMode(mode) {
-  state.lineMode = mode === 'preserve' ? 'preserve' : 'reflow';
-  el.ocrLineModeBtns.forEach((btn) => {
-    btn.classList.toggle('is-active', btn.dataset.lineMode === state.lineMode);
-  });
-  el.ocrLineModeHint.textContent =
-    state.lineMode === 'preserve'
-      ? 'Keeps exact line-by-line breaks and indentation (best for code/program notes).'
-      : 'Joins wrapped lines into smooth paragraphs.';
 }
 
 function setExportFontSize(size) {
@@ -420,82 +412,27 @@ async function runOcrConversion() {
     showToast('Conversion failed — see details above.');
   }
 }
-function formatCodeLines(raw) {
-  let text = String(raw || '')
-    .replace(/^```[a-zA-Z]*\s*\n?/, '')
-    .replace(/\n?```\s*$/, '')
-    .replace(/\r\n/g, '\n')
-    .trim();
-
-  // If the model still mashed the code onto one or two giant lines, split on code boundaries
-  const lines = text.split('\n');
-  const looksCollapsed = lines.length <= 3 && text.length > 120;
-  if (looksCollapsed) {
-    text = text
-      .replace(/;\s*/g, ';\n')
-      .replace(/\{\s*/g, ' {\n')
-      .replace(/\}\s*/g, '\n}\n')
-      .replace(/\b(case\s+[^:\n]+:|default\s*:)\s*/g, '\n$1\n')
-      .replace(/\n{3,}/g, '\n\n');
-  }
-
-  // Re-indent braces cleanly
-  let indent = 0;
-  return text
-    .split('\n')
-    .map((line) => line.trim())
-    .filter((line, idx, arr) => line !== '' || (idx > 0 && arr[idx - 1] !== ''))
-    .map((line) => {
-      if (line.startsWith('}')) indent = Math.max(0, indent - 1);
-      const out = `${'  '.repeat(indent)}${line}`;
-      if (line.endsWith('{')) indent += 1;
-      return out;
-    })
-    .join('\n');
-}
 
 async function extractTextFromPage(page) {
   const blob = await new Promise((resolve) => page.sourceCanvas.toBlob(resolve, 'image/jpeg', 0.9));
   if (!blob) throw new Error('Could not prepare image for upload.');
   const formData = new FormData();
   formData.append('image', blob, page.name || 'note.jpg');
-  formData.append('mode', state.lineMode === 'preserve' ? 'code' : 'handwriting');
-  formData.append('line_mode', state.lineMode);
-
-  const res = await fetch(CONFIG.OCR_API_URL, { method: 'POST', body: formData });
-  let data = {};
-  try { data = await res.json(); } catch {}
-  if (!res.ok) throw new Error(data.error || `OCR server returned HTTP ${res.status}.`);
-
-  const text = data.text || '';
-  return state.lineMode === 'preserve' ? formatCodeLines(text) : text;
-}
-
-async function extractTextFromPage(page) {
-  const blob = await new Promise((resolve) => page.sourceCanvas.toBlob(resolve, 'image/jpeg', 0.9));
-  if (!blob) throw new Error('Could not prepare image for upload.');
-  const formData = new FormData();
-  formData.append('image', blob, page.name || 'note.jpg');
-  formData.append('mode', state.lineMode === 'preserve' ? 'code' : 'handwriting');
-  formData.append('line_mode', state.lineMode);
+  formData.append('mode', 'handwriting');
+  formData.append('line_mode', 'reflow');
 
   const res = await fetch(CONFIG.OCR_API_URL, { method: 'POST', body: formData });
   let data = {};
   try { data = await res.json(); } catch {}
   if (!res.ok) throw new Error(data.error || `OCR server returned HTTP ${res.status}.`);
   return data.text || '';
-  const text = data.text || '';
-  return state.lineMode === 'preserve' ? formatCodeLines(text) : text;
-
 }
 
 function renderReviewStep() {
   const page = state.ocrPages[state.ocrActiveIndex];
   if (!page) return;
-  const isCode = state.lineMode === 'preserve';
   el.ocrRefImg.src = page.dataUrl;
   el.ocrRefImg.title = 'Click to view full-size';
-  el.ocrTextarea.classList.toggle('is-code-mode', isCode);
   el.ocrTextarea.value = page.text;
   el.ocrPageLabel.textContent = state.ocrPages.length > 1
     ? `Page ${state.ocrActiveIndex + 1} of ${state.ocrPages.length}`
@@ -564,13 +501,12 @@ function renderExportStep() {
       ? 'Combined into one continuous flow — exports as 1 page if it fits.'
       : 'Each photo starts on a new page.';
   }
-  el.ocrExportPreview.classList.toggle('is-code-mode', state.lineMode === 'preserve');
   const sections = getExportSections();
   const preview = sections.map((text, i) => (sections.length > 1 ? `--- Page ${i + 1} ---\n${text}` : text)).join('\n\n');
   el.ocrExportPreview.textContent = preview || '(No text)';
 }
 
-function resetAndGoHome() {
+function clearSessionData() {
   state.ocrPages = [];
   state.ocrActiveIndex = 0;
   state.combinePages = false;
@@ -578,20 +514,28 @@ function resetAndGoHome() {
   el.ocrFileInput.value = '';
   el.ocrTextarea.value = '';
   clearError();
+}
+
+function resetAndGoHome() {
+  clearSessionData();
   showView('home');
+}
+
+function resetAndStartOcr() {
+  clearSessionData();
+  showView('ocr');
 }
 
 function exportAsPdf() {
   const sections = getExportSections();
   const fontClass = state.exportFontSize === 'default' ? '' : ` font-${state.exportFontSize}`;
-  const codeClass = state.lineMode === 'preserve' ? ' is-code-mode' : '';
 
   el.printRoot.innerHTML = sections
     .map((text, i) => {
       const heading = sections.length > 1
-        ? `<div class="print-page-label">DocMadeSimple &middot; © 2026 All rights reserved. &middot; Page ${i + 1} of ${sections.length}</div>`
-        : `<div class="print-page-label">DocMadeSimple &middot; © 2026 All rights reserved.</div>`;
-      return `<div class="print-text-page${fontClass}${codeClass}">${heading}${escapeHtml(text)}</div>`;
+        ? `<div class="print-page-label">Page ${i + 1} of ${sections.length}</div>`
+        : '';
+      return `<div class="print-text-page${fontClass}">${heading}${escapeHtml(text)}</div>`;
     })
     .join('');
 
@@ -600,18 +544,15 @@ function exportAsPdf() {
 
 function renderTextToCanvases(text) {
   const sizeSpec = EXPORT_FONT_SIZES[state.exportFontSize] || EXPORT_FONT_SIZES.default;
-  const isCode = state.lineMode === 'preserve';
   const width = 1240;
   const height = 1754;
   const padX = 110;
   const padTop = 156;
-  const padBottom = 110;
+  const padBottom = 90;
   const lineHeight = sizeSpec.lineHeight;
   const maxLineWidth = width - padX * 2;
   const maxLinesPerPage = Math.floor((height - padTop - padBottom) / lineHeight);
-  const bodyFont = isCode
-    ? `${Math.max(20, sizeSpec.jpgPx - 4)}px ui-monospace, Menlo, Consolas, monospace`
-    : `${sizeSpec.jpgPx}px Georgia, "Times New Roman", serif`;
+  const bodyFont = `${sizeSpec.jpgPx}px Georgia, "Times New Roman", serif`;
 
   const measureCtx = document.createElement('canvas').getContext('2d');
   measureCtx.font = bodyFont;
@@ -619,35 +560,17 @@ function renderTextToCanvases(text) {
   const wrappedLines = [];
   for (const para of text.split('\n')) {
     if (!para.trim()) { wrappedLines.push(''); continue; }
-    if (isCode) {
-      // Preserve exact leading indentation and wrap only if a line exceeds page width
-      const indentMatch = para.match(/^\s*/);
-      const indent = indentMatch ? indentMatch[0] : '';
-      let line = indent;
-      const tokens = para.slice(indent.length).split(' ');
-      for (const word of tokens) {
-        const candidate = line === indent ? `${indent}${word}` : `${line} ${word}`;
-        if (measureCtx.measureText(candidate).width > maxLineWidth && line !== indent) {
-          wrappedLines.push(line);
-          line = `${indent}  ${word}`;
-        } else {
-          line = candidate;
-        }
+    let line = '';
+    for (const word of para.split(' ')) {
+      const candidate = line ? `${line} ${word}` : word;
+      if (measureCtx.measureText(candidate).width > maxLineWidth && line) {
+        wrappedLines.push(line);
+        line = word;
+      } else {
+        line = candidate;
       }
-      if (line) wrappedLines.push(line);
-    } else {
-      let line = '';
-      for (const word of para.split(' ')) {
-        const candidate = line ? `${line} ${word}` : word;
-        if (measureCtx.measureText(candidate).width > maxLineWidth && line) {
-          wrappedLines.push(line);
-          line = word;
-        } else {
-          line = candidate;
-        }
-      }
-      if (line) wrappedLines.push(line);
     }
+    if (line) wrappedLines.push(line);
   }
 
   const chunks = [];
@@ -679,12 +602,6 @@ function renderTextToCanvases(text) {
     lines.forEach((line, idx) => {
       if (line) ctx.fillText(line, padX, padTop + idx * lineHeight);
     });
-
-    ctx.fillStyle = '#64748b';
-    ctx.font = '20px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
-    const footerText = 'DocMadeSimple · © 2026 All rights reserved.';
-    const fw = ctx.measureText(footerText).width;
-    ctx.fillText(footerText, (width - fw) / 2, height - 48);
 
     return canvas;
   });
@@ -759,7 +676,6 @@ function bindEvents() {
     e.target.value = '';
   });
   el.ocrCameraBtn.addEventListener('click', openCamera);
-  el.ocrLineModeBtns.forEach((btn) => btn.addEventListener('click', () => setLineMode(btn.dataset.lineMode)));
   setupDropZone();
   el.ocrConvertBtn.addEventListener('click', runOcrConversion);
 
@@ -781,6 +697,9 @@ function bindEvents() {
   el.ocrExportJpgBtn.addEventListener('click', exportAsJpg);
   el.ocrBackTo3.addEventListener('click', () => goToStep(3));
   el.ocrStartOverBtn.addEventListener('click', resetAndGoHome);
+  if (el.ocrFinishBtn) el.ocrFinishBtn.addEventListener('click', () => showView('done'));
+  if (el.doneHomeBtn) el.doneHomeBtn.addEventListener('click', resetAndGoHome);
+  if (el.doneAgainBtn) el.doneAgainBtn.addEventListener('click', resetAndStartOcr);
 
   window.addEventListener('afterprint', () => { el.printRoot.innerHTML = ''; });
 
@@ -803,7 +722,6 @@ function bindEvents() {
 
 try { applyAccent(localStorage.getItem(CONFIG.ACCENT_KEY) || 'teal'); } catch (err) { applyAccent('teal'); }
 setExportFontSize('default');
-setLineMode('reflow');
 syncThemeLabel();
 bindEvents();
 showView('home');
