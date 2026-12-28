@@ -15,11 +15,12 @@ def extract_text(image_bytes: bytes, line_mode: str = "reflow") -> str:
         f"{model}:generateContent?key={api_key}"
     )
 
-        if line_mode == "preserve":
+    if line_mode == "preserve":
         prompt_text = (
-            "Everything you see on the photo,you should give the text as it is,whether if the word are one by one,symbols,anything you see sould be given as text as in its place, dont give the text as a length line or all crowded"
+            "Transcribe all handwritten and printed text or program code visible in this image. "
+            "Preserve EVERY line break, blank line, and indentation EXACTLY as written line by line in the photo. "
+            "Do NOT merge lines together into paragraphs. Output only the transcribed text with no extra commentary."
         )
-
     else:
         prompt_text = (
             "Transcribe all handwritten and printed text visible in this image. "
