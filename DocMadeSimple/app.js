@@ -420,6 +420,56 @@ async function runOcrConversion() {
     showToast('Conversion failed — see details above.');
   }
 }
+function formatCodeLines(raw) {
+  let text = String(raw || '')
+    .replace(/^```[a-zA-Z]*\s*\n?/, '')
+    .replace(/\n?```\s*$/, '')
+    .replace(/\r\n/g, '\n')
+    .trim();
+
+  // If the model still mashed the code onto one or two giant lines, split on code boundaries
+  const lines = text.split('\n');
+  const looksCollapsed = lines.length <= 3 && text.length > 120;
+  if (looksCollapsed) {
+    text = text
+      .replace(/;\s*/g, ';\n')
+      .replace(/\{\s*/g, ' {\n')
+      .replace(/\}\s*/g, '\n}\n')
+      .replace(/\b(case\s+[^:\n]+:|default\s*:)\s*/g, '\n$1\n')
+      .replace(/\n{3,}/g, '\n\n');
+  }
+
+  // Re-indent braces cleanly
+  let indent = 0;
+  return text
+    .split('\n')
+    .map((line) => line.trim())
+    .filter((line, idx, arr) => line !== '' || (idx > 0 && arr[idx - 1] !== ''))
+    .map((line) => {
+      if (line.startsWith('}')) indent = Math.max(0, indent - 1);
+      const out = `${'  '.repeat(indent)}${line}`;
+      if (line.endsWith('{')) indent += 1;
+      return out;
+    })
+    .join('\n');
+}
+
+async function extractTextFromPage(page) {
+  const blob = await new Promise((resolve) => page.sourceCanvas.toBlob(resolve, 'image/jpeg', 0.9));
+  if (!blob) throw new Error('Could not prepare image for upload.');
+  const formData = new FormData();
+  formData.append('image', blob, page.name || 'note.jpg');
+  formData.append('mode', state.lineMode === 'preserve' ? 'code' : 'handwriting');
+  formData.append('line_mode', state.lineMode);
+
+  const res = await fetch(CONFIG.OCR_API_URL, { method: 'POST', body: formData });
+  let data = {};
+  try { data = await res.json(); } catch {}
+  if (!res.ok) throw new Error(data.error || `OCR server returned HTTP ${res.status}.`);
+
+  const text = data.text || '';
+  return state.lineMode === 'preserve' ? formatCodeLines(text) : text;
+}
 
 async function extractTextFromPage(page) {
   const blob = await new Promise((resolve) => page.sourceCanvas.toBlob(resolve, 'image/jpeg', 0.9));
