@@ -16,7 +16,6 @@
 
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%230f766e'/%3E%3Cpath d='M10 8h8l5 5v11a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2z' stroke='%23ffffff' stroke-width='2' fill='none' stroke-linejoin='round'/%3E%3Cline x1='11' y1='17' x2='21' y2='17' stroke='%23ffffff' stroke-width='2' stroke-linecap='round'/%3E%3Cline x1='11' y1='21' x2='17' y2='21' stroke='%23ffffff' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
 
-  <!-- Apply saved theme and accent color early to avoid flash on load -->
   <script>
     (function () {
       try {
@@ -29,9 +28,7 @@
 
         var accent = localStorage.getItem('docmadesimple-accent') || 'teal';
         document.documentElement.setAttribute('data-accent', accent);
-      } catch (e) {
-        // Ignore storage errors
-      }
+      } catch (e) {}
     })();
   </script>
 
@@ -44,9 +41,7 @@
     <span class="orb orb-3"></span>
   </div>
 
-  <!-- =====================================================================
-       TOP NAVIGATION BAR
-       ===================================================================== -->
+  <!-- TOP NAVIGATION BAR -->
   <header class="app-header">
     <div class="header-inner">
       <div class="header-left">
@@ -64,7 +59,6 @@
       </div>
 
       <div class="header-right">
-        <!-- Three-line Dropdown Menu -->
         <div class="menu-wrapper" id="menu-wrapper">
           <button
             type="button"
@@ -117,16 +111,7 @@
             </button>
 
             <div class="dropdown-section">
-              <span class="dropdown-section-label">
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/>
-                  <circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/>
-                  <circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/>
-                  <circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/>
-                  <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/>
-                </svg>
-                <span>Theme Color</span>
-              </span>
+              <span class="dropdown-section-label">Theme Color</span>
               <div class="accent-grid" role="group" aria-label="Theme color">
                 <button type="button" class="accent-swatch is-active" data-accent-btn="teal" title="Teal" aria-label="Teal theme"></button>
                 <button type="button" class="accent-swatch" data-accent-btn="blue" title="Ocean Blue" aria-label="Ocean Blue theme"></button>
@@ -144,25 +129,17 @@
     </div>
   </header>
 
-  <!-- =====================================================================
-       HOME SCREEN
-       ===================================================================== -->
+  <!-- HOME SCREEN -->
   <main id="view-home" class="screen home-screen">
     <section class="hero glass-card">
       <span class="pill pill-accent">Handwritten Notes to Text</span>
-      <h1 class="hero-title">DocMadeSimple</h1>
+      <h1 class="hero-title" data-text="DocMadeSimple">DocMadeSimple</h1>
       <p class="hero-subtitle">
-        Turn photos of handwritten notes into clean, editable text — ready to copy or export as PDF and JPG in seconds.
+        Turn photos of handwritten notes into clean, editable paragraphs — ready to copy or export as PDF and JPG in seconds.
       </p>
 
       <div class="hero-actions">
         <button type="button" id="start-ocr-btn" class="btn btn-primary btn-lg">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-            <polyline points="14 2 14 8 20 8"/>
-            <line x1="8" y1="13" x2="16" y2="13"/>
-            <line x1="8" y1="17" x2="13" y2="17"/>
-          </svg>
           <span>Convert Written Notes</span>
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <line x1="5" y1="12" x2="19" y2="12"/>
@@ -172,84 +149,53 @@
       </div>
 
       <ul class="feature-row" aria-label="Key features">
-        <li class="feature-chip">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <polyline points="20 6 9 17 4 12"/>
-          </svg>
-          <span>Single or multi-page notes</span>
-        </li>
-        <li class="feature-chip">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <polyline points="20 6 9 17 4 12"/>
-          </svg>
-          <span>Flow or line-by-line mode</span>
-        </li>
-        <li class="feature-chip">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <polyline points="20 6 9 17 4 12"/>
-          </svg>
-          <span>Export as PDF or JPG</span>
-        </li>
+        <li class="feature-chip"><span>Single or multi-page notes</span></li>
+        <li class="feature-chip"><span>Clean paragraph formatting</span></li>
+        <li class="feature-chip"><span>Export as PDF or JPG</span></li>
       </ul>
     </section>
   </main>
 
-  <!-- =====================================================================
-       ABOUT SCREEN
-       ===================================================================== -->
+  <!-- ABOUT SCREEN -->
   <main id="view-about" class="screen about-screen" hidden>
     <article class="about-card glass-card">
       <div class="about-header">
         <span class="pill pill-accent">About This Project</span>
         <h1 class="about-title">DocMadeSimple</h1>
         <p class="about-lead">
-         A lightweight web application to convert photos of handwritten notes into clean text with instant PDF and JPG export.
+          A lightweight web application to convert photos of handwritten notes into clean paragraphs with instant PDF and JPG export.
         </p>
       </div>
 
       <section class="about-section">
         <h2 class="about-heading">Purpose</h2>
         <p class="about-text">
-          This Project's idea sparked as a way to help Students with their classroom handwritten notes to share with their Friends as Easy to Read Text instead of cropped notes photo took by them(Not to Mention the Clarity,Lighting,angled and their Handwriting).
-          
-          DocMadeSimple involves four simple steps:add your photo(s),convert with AI vision OCR(Powered by gemini-3.5-flash-lite OCR Model),review and polish the extracted text,and export them as PDF,JPG or even as Plain Text.
+          DocMadeSimple helps students turn photos of handwritten classroom notes into readable paragraphs for easy sharing, review, and export.
         </p>
       </section>
 
       <div class="about-grid">
         <div class="about-tile glass-subcard">
           <h3>Multi-Page Workflow</h3>
-          <p>Upload multiple photos, inspect them and drag to reorder them how you want before converting.</p>
+          <p>Upload multiple photos, inspect them, and drag to reorder them before converting.</p>
         </div>
         <div class="about-tile glass-subcard">
-          <h3>Long Paragraphs or Line by Line</h3>
-          <p>Switch between reflowed paragraphs for essays and preserved line-by-line formatting for things like program notes.</p>
+          <h3>Clean Paragraphs</h3>
+          <p>Reflows wrapped lines from photos into readable paragraphs with headings and lists intact.</p>
         </div>
         <div class="about-tile glass-subcard">
           <h3>Export However You Want</h3>
-          <p>Choose Default, Medium, or Large font sizes for your exported PDF documents and JPG images.</p>
+          <p>Choose Default, Medium, or Large font sizes for exported PDF documents and JPG images.</p>
         </div>
         <div class="about-tile glass-subcard">
-          <h3>How it's Built?</h3>
-          <p>DocMadeSimple is Created using Vanilla HTML, CSS, and JavaScript for frontend paired with a Python Flask, SQLite, and Vision OCR in the backend.</p>
+          <h3>How It's Built</h3>
+          <p>Vanilla HTML, CSS, and JavaScript paired with a Python Flask and Vision OCR backend.</p>
         </div>
       </div>
 
       <section class="about-section about-links">
-        <h2 class="about-heading">Source Code &amp; Documentation</h2>
-        <p class="about-text">
-          · Explore my repository for detailed look inside the project setup on GitHub.
-        </p>
         <div class="btn-row about-btn-row">
-          <a
-            href="https://github.com/Sivaji-E/DocMadeSimple"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="btn btn-primary"
-          >
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/>
-            </svg>
+          <a href="https://github.com/Sivaji-E/DocMadeSimple" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
             <span>View on GitHub</span>
           </a>
           <button type="button" id="about-back-home-btn" class="btn btn-glass">Back to Home</button>
@@ -258,9 +204,7 @@
     </article>
   </main>
 
-  <!-- =====================================================================
-       WRITTEN TO TEXT — 4-Step Wizard
-       ===================================================================== -->
+  <!-- 4-STEP WIZARD -->
   <main id="view-ocr" class="screen flow-screen" hidden>
     <nav class="stepper glass-pill" aria-label="Conversion progress">
       <div class="step-item is-active" data-ocr-indicator="1">
@@ -284,7 +228,7 @@
       </div>
     </nav>
 
-    <!-- STEP 1: Add Photo -->
+    <!-- STEP 1 -->
     <section id="ocr-step-1" class="step-panel glass-card">
       <div class="step-header">
         <h2 class="step-title">Add your note photo</h2>
@@ -309,18 +253,6 @@
         </div>
       </div>
 
-      <!-- Line-break / Formatting Mode Toggle -->
-      <div class="export-layout-bar glass-subcard">
-        <div class="export-layout-text">
-          <span class="export-layout-label">Line formatting</span>
-          <small id="ocr-line-mode-hint">Joins wrapped lines into smooth paragraphs.</small>
-        </div>
-        <div class="segmented-control" role="group" aria-label="Line formatting mode">
-          <button type="button" class="seg-btn is-active" data-line-mode="reflow">Flow Paragraphs</button>
-          <button type="button" class="seg-btn" data-line-mode="preserve">Line by Line</button>
-        </div>
-      </div>
-
       <p id="ocr-reorder-hint" class="thumb-hint" hidden>
         Tip: Click a photo to view it full-size, drag and reorder them how you want before converting.
       </p>
@@ -335,9 +267,14 @@
       </div>
     </section>
 
-    <!-- STEP 2: Converting (Processing) -->
+    <!-- STEP 2: Custom Document Scan Loader -->
     <section id="ocr-step-2" class="step-panel glass-card center-panel" hidden>
-      <div class="loader-ring" aria-hidden="true"></div>
+      <div class="loader-doc" aria-hidden="true">
+        <span class="loader-line"></span>
+        <span class="loader-line"></span>
+        <span class="loader-line short"></span>
+        <span class="loader-beam"></span>
+      </div>
       <h2 class="step-title">Converting your notes&hellip;</h2>
       <p class="step-desc" id="ocr-loading-msg">Reading handwriting from your image(s). This only takes a moment.</p>
     </section>
@@ -376,10 +313,6 @@
         <button type="button" id="ocr-back-to-1" class="btn btn-glass">Back</button>
         <div class="btn-row">
           <button type="button" id="ocr-copy-btn" class="btn btn-glass">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
-              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
-            </svg>
             <span id="ocr-copy-label">Copy Text</span>
           </button>
           <button type="button" id="ocr-to-export-btn" class="btn btn-primary">
@@ -393,14 +326,13 @@
     <section id="ocr-step-4" class="step-panel glass-card" hidden>
       <div class="step-header">
         <h2 class="step-title">Your text is ready</h2>
-        <p class="step-desc">Preview your final text and download it as a printable PDF or JPG image.</p>
+        <p class="step-desc">Preview your final paragraphs and download as PDF or JPG.</p>
       </div>
 
-      <!-- Export Font Size Selector (PDF & JPG only) -->
       <div class="export-layout-bar glass-subcard">
         <div class="export-layout-text">
           <span class="export-layout-label">Document font size</span>
-          <small id="export-font-hint">Applies to the Exporting file's Text.</small>
+          <small id="export-font-hint">Applies to the exported file's text.</small>
         </div>
         <div class="segmented-control" role="group" aria-label="Export document font size">
           <button type="button" class="seg-btn is-active" data-export-font="default">Default</button>
@@ -409,7 +341,6 @@
         </div>
       </div>
 
-      <!-- Page layout toggle (shown only when 2+ photos are added) -->
       <div id="ocr-layout-bar" class="export-layout-bar glass-subcard" hidden>
         <div class="export-layout-text">
           <span class="export-layout-label">Page layout</span>
@@ -427,14 +358,6 @@
 
       <div class="export-options">
         <button type="button" id="ocr-export-pdf-btn" class="export-option glass-subcard">
-          <span class="export-icon" aria-hidden="true">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-              <polyline points="14 2 14 8 20 8"/>
-              <line x1="8" y1="13" x2="16" y2="13"/>
-              <line x1="8" y1="17" x2="12" y2="17"/>
-            </svg>
-          </span>
           <span class="export-text">
             <strong>Export as PDF</strong>
             <small>Multi-page print-ready layout</small>
@@ -442,13 +365,6 @@
         </button>
 
         <button type="button" id="ocr-export-jpg-btn" class="export-option glass-subcard">
-          <span class="export-icon" aria-hidden="true">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="3" y="3" width="18" height="18" rx="2"/>
-              <circle cx="8.5" cy="8.5" r="1.5"/>
-              <polyline points="21 15 16 10 5 21"/>
-            </svg>
-          </span>
           <span class="export-text">
             <strong>Export as JPG</strong>
             <small>Clean A4-style image download</small>
@@ -458,13 +374,32 @@
 
       <div class="step-footer spread">
         <button type="button" id="ocr-back-to-3" class="btn btn-glass">Back to Edit</button>
-        <button type="button" id="ocr-start-over-btn" class="btn btn-primary">Start Over</button>
+        <div class="btn-row">
+          <button type="button" id="ocr-start-over-btn" class="btn btn-glass">Start Over</button>
+          <button type="button" id="ocr-finish-btn" class="btn btn-primary">Finish</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ENDING SCREEN -->
+  <main id="view-done" class="screen home-screen" hidden>
+    <section class="hero glass-card done-card">
+      <div class="done-badge" aria-hidden="true">✓</div>
+      <span class="pill pill-accent">All Set</span>
+      <h1 class="hero-title" data-text="All Done!">All Done!</h1>
+      <p class="hero-subtitle">
+        Your notes have been converted and exported. Ready to head back to the home screen or convert another set?
+      </p>
+      <div class="hero-actions btn-row">
+        <button type="button" id="done-home-btn" class="btn btn-primary btn-lg">Back to Home</button>
+        <button type="button" id="done-again-btn" class="btn btn-glass btn-lg">Convert More Notes</button>
       </div>
     </section>
   </main>
 
   <footer class="app-footer">
-    <span>DocMadeSimple &middot; © 2026 All rights reserved.</span>
+    <span>DocMadeSimple &middot; &copy; 2026 All rights reserved.</span>
   </footer>
 
   <div id="print-root" class="print-only" aria-hidden="true"></div>
@@ -474,12 +409,7 @@
     <div class="modal-card modal-card-wide glass-card">
       <div class="modal-header">
         <h3 id="image-preview-title" class="modal-title">Page Preview</h3>
-        <button type="button" id="preview-close-btn" class="btn btn-ghost icon-btn" aria-label="Close preview">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <line x1="18" y1="6" x2="6" y2="18"/>
-            <line x1="6" y1="6" x2="18" y2="18"/>
-          </svg>
-        </button>
+        <button type="button" id="preview-close-btn" class="btn btn-ghost icon-btn" aria-label="Close preview">&times;</button>
       </div>
       <div class="image-preview-viewport">
         <img id="preview-modal-img" alt="Full-size note preview">
@@ -492,14 +422,8 @@
     <div class="modal-card glass-card">
       <div class="modal-header">
         <h3 id="camera-modal-title" class="modal-title">Take Photo</h3>
-        <button type="button" id="camera-close-btn" class="btn btn-ghost icon-btn" aria-label="Close camera">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <line x1="18" y1="6" x2="6" y2="18"/>
-            <line x1="6" y1="6" x2="18" y2="18"/>
-          </svg>
-        </button>
+        <button type="button" id="camera-close-btn" class="btn btn-ghost icon-btn" aria-label="Close camera">&times;</button>
       </div>
-
       <div class="camera-viewport">
         <video id="camera-video" autoplay playsinline muted></video>
         <div id="camera-fallback" class="camera-fallback" hidden>
@@ -509,7 +433,6 @@
           </p>
         </div>
       </div>
-
       <div class="modal-footer">
         <button type="button" id="camera-cancel-btn" class="btn btn-glass">Cancel</button>
         <button type="button" id="capture-btn" class="btn btn-primary" disabled>Capture Photo</button>
