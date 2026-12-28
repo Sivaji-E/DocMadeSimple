@@ -484,6 +484,9 @@ async function extractTextFromPage(page) {
   try { data = await res.json(); } catch {}
   if (!res.ok) throw new Error(data.error || `OCR server returned HTTP ${res.status}.`);
   return data.text || '';
+  const text = data.text || '';
+  return state.lineMode === 'preserve' ? formatCodeLines(text) : text;
+
 }
 
 function renderReviewStep() {
