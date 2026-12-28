@@ -17,9 +17,10 @@ def extract_text(image_bytes: bytes, line_mode: str = "reflow") -> str:
 
     if line_mode == "preserve":
         prompt_text = (
-            "Transcribe all handwritten and printed text or program code visible in this image. "
-            "Preserve EVERY line break, blank line, and indentation EXACTLY as written line by line in the photo. "
-            "Do NOT merge lines together into paragraphs. Output only the transcribed text with no extra commentary."
+            "You are transcribing a photo of handwritten or printed Java/program code from a lab record. "
+            "Output ONLY the code inside a single ```text code fence. "
+            "Put every statement, '{', '}', ';', 'case ...:', and 'break;' on its own line with 2-space indentation "
+            "matching the braces. Do not write two statements on the same line."
         )
     else:
         prompt_text = (
