@@ -1,16 +1,23 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="light" data-accent="teal">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="description" content="DocMadeSimple — Convert handwritten note photos into clean, editable text and export to PDF or JPG.">
   <meta name="theme-color" content="#eef2f6" id="meta-theme-color">
+
+  <!-- Full-screen mobile web app (PWA) support -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="DocMadeSimple">
+
   <title>DocMadeSimple — Handwritten Notes to Text</title>
 
-  <!-- Inline SVG favicon so no extra image file is needed -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%230f766e'/%3E%3Cpath d='M10 8h8l5 5v11a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2z' stroke='%23ffffff' stroke-width='2' fill='none' stroke-linejoin='round'/%3E%3Cline x1='11' y1='17' x2='21' y2='17' stroke='%23ffffff' stroke-width='2' stroke-linecap='round'/%3E%3Cline x1='11' y1='21' x2='17' y2='21' stroke='%23ffffff' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
 
-  <!-- Apply saved light/dark theme early to avoid a flash on load -->
+  <!-- Apply saved theme and accent color early to avoid flash on load -->
   <script>
     (function () {
       try {
@@ -20,8 +27,11 @@
         document.documentElement.setAttribute('data-theme', theme);
         var meta = document.getElementById('meta-theme-color');
         if (meta) meta.setAttribute('content', theme === 'dark' ? '#0d1016' : '#eef2f6');
+
+        var accent = localStorage.getItem('docmadesimple-accent') || 'teal';
+        document.documentElement.setAttribute('data-accent', accent);
       } catch (e) {
-        // Ignore storage errors in private/restricted browsers
+        // Ignore storage errors
       }
     })();
   </script>
@@ -29,7 +39,6 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <!-- Subtle ambient gradient orbs behind the liquid glass surfaces -->
   <div class="glass-bg" aria-hidden="true">
     <span class="orb orb-1"></span>
     <span class="orb orb-2"></span>
@@ -56,29 +65,82 @@
       </div>
 
       <div class="header-right">
-        <button type="button" id="header-home-btn" class="btn btn-glass btn-sm" hidden>
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <line x1="19" y1="12" x2="5" y2="12"/>
-            <polyline points="12 19 5 12 12 5"/>
-          </svg>
-          <span>Home</span>
-        </button>
+        <!-- Three-line Dropdown Menu -->
+        <div class="menu-wrapper" id="menu-wrapper">
+          <button
+            type="button"
+            id="menu-toggle-btn"
+            class="btn btn-glass icon-btn"
+            aria-label="Open menu"
+            aria-expanded="false"
+            aria-controls="header-dropdown-menu"
+            title="Menu"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="3" y1="6" x2="21" y2="6"/>
+              <line x1="3" y1="12" x2="21" y2="12"/>
+              <line x1="3" y1="18" x2="21" y2="18"/>
+            </svg>
+          </button>
 
-        <button
-          type="button"
-          id="theme-toggle"
-          class="btn btn-glass icon-btn"
-          aria-label="Toggle light or dark mode"
-          title="Toggle light / dark mode"
-        >
-          <svg class="icon-sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="12" cy="12" r="4"/>
-            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
-          </svg>
-          <svg class="icon-moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/>
-          </svg>
-        </button>
+          <div id="header-dropdown-menu" class="dropdown-menu glass-card" role="menu" hidden>
+            <button type="button" id="menu-home-btn" class="dropdown-item" role="menuitem">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+                <polyline points="9 22 9 12 15 12 15 22"/>
+              </svg>
+              <span>Home</span>
+            </button>
+
+            <button type="button" id="menu-about-btn" class="dropdown-item" role="menuitem">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"/>
+                <line x1="12" y1="16" x2="12" y2="12"/>
+                <line x1="12" y1="8" x2="12.01" y2="8"/>
+              </svg>
+              <span>About</span>
+            </button>
+
+            <div class="dropdown-divider" role="separator"></div>
+
+            <button type="button" id="theme-toggle" class="dropdown-item dropdown-item-spread" role="menuitem">
+              <span class="dropdown-item-left">
+                <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="4"/>
+                  <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+                </svg>
+                <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/>
+                </svg>
+                <span>Appearance</span>
+              </span>
+              <span id="theme-mode-label" class="dropdown-badge">Light</span>
+            </button>
+
+            <div class="dropdown-section">
+              <span class="dropdown-section-label">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/>
+                  <circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/>
+                  <circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/>
+                  <circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/>
+                  <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/>
+                </svg>
+                <span>Theme Color</span>
+              </span>
+              <div class="accent-grid" role="group" aria-label="Theme color">
+                <button type="button" class="accent-swatch is-active" data-accent-btn="teal" title="Teal" aria-label="Teal theme"></button>
+                <button type="button" class="accent-swatch" data-accent-btn="blue" title="Ocean Blue" aria-label="Ocean Blue theme"></button>
+                <button type="button" class="accent-swatch" data-accent-btn="indigo" title="Indigo" aria-label="Indigo theme"></button>
+                <button type="button" class="accent-swatch" data-accent-btn="violet" title="Violet" aria-label="Violet theme"></button>
+                <button type="button" class="accent-swatch" data-accent-btn="rose" title="Rose" aria-label="Rose theme"></button>
+                <button type="button" class="accent-swatch" data-accent-btn="coral" title="Coral" aria-label="Coral theme"></button>
+                <button type="button" class="accent-swatch" data-accent-btn="amber" title="Amber" aria-label="Amber theme"></button>
+                <button type="button" class="accent-swatch" data-accent-btn="slate" title="Slate" aria-label="Slate theme"></button>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </header>
@@ -121,7 +183,7 @@
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <polyline points="20 6 9 17 4 12"/>
           </svg>
-          <span>Side-by-side edit &amp; review</span>
+          <span>Flow or line-by-line mode</span>
         </li>
         <li class="feature-chip">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -134,11 +196,72 @@
   </main>
 
   <!-- =====================================================================
+       ABOUT SCREEN
+       ===================================================================== -->
+  <main id="view-about" class="screen about-screen" hidden>
+    <article class="about-card glass-card">
+      <div class="about-header">
+        <span class="pill pill-accent">About This Project</span>
+        <h1 class="about-title">DocMadeSimple</h1>
+        <p class="about-lead">
+         A lightweight web application to convert photos of handwritten notes into clean text with instant PDF and JPG export.
+        </p>
+      </div>
+
+      <section class="about-section">
+        <h2 class="about-heading">Purpose</h2>
+        <p class="about-text">
+          This Project's idea sparked as a way to help Students with their classroom handwritten notes to share with their Friends as Easy to Read Text instead of cropped notes photo took by them(Not to Mention the Clarity,Lighting,angled and their Handwriting).
+          DocMadeSimple involves four simple steps:add you photo(s),convert with AI vision OCR(Powered by gemini-3.5-flash-lite OCR Model),review and polish the extracted text,and export them as PDF,JPG or even as Plain Text.
+        </p>
+      </section>
+
+      <div class="about-grid">
+        <div class="about-tile glass-subcard">
+          <h3>Multi-Page Workflow</h3>
+          <p>Upload multiple photos, inspect them and drag to reorder them how you want before converting.</p>
+        </div>
+        <div class="about-tile glass-subcard">
+          <h3>Long Paragraphs or Line by Line</h3>
+          <p>Switch between reflowed paragraphs for essays and preserved line-by-line formatting for things like program notes.</p>
+        </div>
+        <div class="about-tile glass-subcard">
+          <h3>Export However You Want</h3>
+          <p>Choose Default, Medium, or Large font sizes for your exported PDF documents and JPG images.</p>
+        </div>
+        <div class="about-tile glass-subcard">
+          <h3>How it's Built?</h3>
+          <p>DocMadeSimple is Created using Vanilla HTML, CSS, and JavaScript for frontend paired with a Python Flask, SQLite, and Vision OCR in the backend.</p>
+        </div>
+      </div>
+
+      <section class="about-section about-links">
+        <h2 class="about-heading">Source Code &amp; Documentation</h2>
+        <p class="about-text">
+          · Explore my repository for detailed look inside the project setup on GitHub.
+        </p>
+        <div class="btn-row about-btn-row">
+          <a
+            href="https://github.com/Sivaji-E/DocMadeSimple"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn btn-primary"
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/>
+            </svg>
+            <span>View on GitHub</span>
+          </a>
+          <button type="button" id="about-back-home-btn" class="btn btn-glass">Back to Home</button>
+        </div>
+      </section>
+    </article>
+  </main>
+
+  <!-- =====================================================================
        WRITTEN TO TEXT — 4-Step Wizard
-       Only one step panel is visible at a time.
        ===================================================================== -->
   <main id="view-ocr" class="screen flow-screen" hidden>
-    <!-- Step Indicator -->
     <nav class="stepper glass-pill" aria-label="Conversion progress">
       <div class="step-item is-active" data-ocr-indicator="1">
         <span class="step-num">1</span>
@@ -186,10 +309,23 @@
         </div>
       </div>
 
-      <!-- Thumbnail list of added photos -->
-      <div id="ocr-thumb-list" class="thumb-grid" hidden aria-label="Selected note photos"></div>
+      <!-- Line-break / Formatting Mode Toggle -->
+      <div class="export-layout-bar glass-subcard">
+        <div class="export-layout-text">
+          <span class="export-layout-label">Line formatting</span>
+          <small id="ocr-line-mode-hint">Joins wrapped lines into smooth paragraphs.</small>
+        </div>
+        <div class="segmented-control" role="group" aria-label="Line formatting mode">
+          <button type="button" class="seg-btn is-active" data-line-mode="reflow">Flow Paragraphs</button>
+          <button type="button" class="seg-btn" data-line-mode="preserve">Line by Line</button>
+        </div>
+      </div>
 
-      <!-- Error notice shown if OCR request fails -->
+      <p id="ocr-reorder-hint" class="thumb-hint" hidden>
+        Tip: Click a photo to view it full-size, drag and reorder them how you want before converting.
+      </p>
+
+      <div id="ocr-thumb-list" class="thumb-grid" hidden aria-label="Selected note photos"></div>
       <p id="ocr-error-banner" class="error-banner" role="alert" hidden></p>
 
       <div id="ocr-step1-footer" class="step-footer" hidden>
@@ -214,7 +350,6 @@
       </div>
 
       <div class="review-layout">
-        <!-- Small thumbnail reference of original photo(s) -->
         <aside class="review-ref">
           <div class="review-ref-frame">
             <img id="ocr-ref-img" alt="Original handwritten note reference">
@@ -222,7 +357,6 @@
           <div id="ocr-ref-thumbs" class="ref-thumb-row" hidden aria-label="Switch note page"></div>
         </aside>
 
-        <!-- Spacious editable textarea -->
         <div class="review-editor">
           <textarea
             id="ocr-textarea"
@@ -260,6 +394,19 @@
       <div class="step-header">
         <h2 class="step-title">Your text is ready</h2>
         <p class="step-desc">Preview your final text and download it as a printable PDF or JPG image.</p>
+      </div>
+
+      <!-- Export Font Size Selector (PDF & JPG only) -->
+      <div class="export-layout-bar glass-subcard">
+        <div class="export-layout-text">
+          <span class="export-layout-label">Document font size</span>
+          <small id="export-font-hint">Applies to the Exporting file's Text.</small>
+        </div>
+        <div class="segmented-control" role="group" aria-label="Export document font size">
+          <button type="button" class="seg-btn is-active" data-export-font="default">Default</button>
+          <button type="button" class="seg-btn" data-export-font="medium">Medium</button>
+          <button type="button" class="seg-btn" data-export-font="large">Large</button>
+        </div>
       </div>
 
       <!-- Page layout toggle (shown only when 2+ photos are added) -->
@@ -316,13 +463,29 @@
     </section>
   </main>
 
-  <!-- Subtle Footer -->
   <footer class="app-footer">
-    <span>DocMadeSimple &middot; Handwritten Notes to Text</span>
+    <span>DocMadeSimple &middot; © 2026 All rights reserved.</span>
   </footer>
 
-  <!-- Hidden print area populated right before window.print() -->
   <div id="print-root" class="print-only" aria-hidden="true"></div>
+
+  <!-- Full-Size Image Preview Modal -->
+  <div id="image-preview-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="image-preview-title" hidden>
+    <div class="modal-card modal-card-wide glass-card">
+      <div class="modal-header">
+        <h3 id="image-preview-title" class="modal-title">Page Preview</h3>
+        <button type="button" id="preview-close-btn" class="btn btn-ghost icon-btn" aria-label="Close preview">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+      <div class="image-preview-viewport">
+        <img id="preview-modal-img" alt="Full-size note preview">
+      </div>
+    </div>
+  </div>
 
   <!-- Camera Capture Modal -->
   <div id="camera-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="camera-modal-title" hidden>
@@ -354,7 +517,6 @@
     </div>
   </div>
 
-  <!-- Short feedback toast -->
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
   <script src="app.js"></script>
